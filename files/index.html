@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Debt Payoff Planner Premium</title>
+<style>
+:root{
+  /* BACKGROUND */
+  --bg:#eef5ff;
+  --card:#ffffff;
+  --text:#0f172a;
+  --muted:#5b6472;
+  --line:#dbe6ff;
+
+  /* PRIMARY COLORS (MORE VIBRANT) */
+  --blue:#3b82f6;
+  --blue-soft:#e0ecff;
+
+  --green:#10b981;
+  --green-soft:#ecfdf5;
+
+  --gold:#f59e0b;
+  --gold-soft:#fff7ed;
+
+  --red:#ef4444;
+  --red-soft:#fef2f2;
+
+  /* NEW: GLOW + DEPTH */
+  --shadow:0 12px 35px rgba(59,130,246,.12);
+  --glow:0 0 0 4px rgba(59,130,246,.08);
+
+  --bg:#f4f7fb;
+  --card:#ffffff;
+  --text:#142033;
+  --muted:#6b7280;
+  --line:#e5eaf2;
+  --blue:#2563eb;
+  --blue-soft:#eef4ff;
+  --green:#0f766e;
+  --green-soft:#ecfdf5;
+  --gold:#b45309;
+  --gold-soft:#fff7ed;
+  --red:#b91c1c;
+  --red-soft:#fef2f2;
+  --shadow:0 10px 30px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;-webkit-text-size-adjust:100%}
+html,body{
+  margin:0;
+  padding:0;
+  background:linear-gradient(180deg,#f0f6ff 0%,#e6efff 50%,#f8fbff 100%);
+color:var(--text);font-family:Arial,Helvetica,sans-serif}
+body{min-height:100svh}
+.app{width:min(1180px,100%);margin:0 auto;padding:14px}
+h1{margin:0 0 6px;font-size:clamp(1.6rem,5vw,2.25rem)}
+.sub{margin:0 0 16px;color:var(--muted);line-height:1.45}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:16px;
+  margin-bottom:14px;
+  box-shadow:var(--shadow);
+  transition:all .2s ease;
+}
+.card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 18px 45px rgba(59,130,246,.18);
+}
+.section-title{font-size:1rem;font-weight:700;margin-bottom:12px}
+.grid{display:grid;gap:12px}
+.two-col{display:grid;gap:12px}
+.metrics{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.metric{border:1px solid var(--line);border-radius:20px;padding:14px;background:#fff;transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease}
+.metric.flash{animation:flash .45s ease}
+.metric .label{font-size:.88rem;color:var(--muted)}
+.metric .value{margin-top:8px;font-size:1.9rem;font-weight:800;letter-spacing:-.02em}
+label{display:block;font-weight:700;margin:10px 0 6px}
+input,select{width:100%;padding:14px 13px;border-radius:16px;border:1px solid var(--line);background:#fff;font-size:16px;color:#111827;outline:none}
+input:focus,select:focus{border-color:#60a5fa;box-shadow:var(--glow)}
+input.estimated-value{color:#6b7280}
+input.manual-value{color:#111827}
+button{padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:700}
+button.primary{
+  background:linear-gradient(135deg,#3b82f6,#2563eb);
+  color:#fff;
+  border:none;
+  box-shadow:0 6px 18px rgba(37,99,235,.25);
+}
+button.primary:hover{
+  transform:translateY(-1px);
+  box-shadow:0 10px 25px rgba(37,99,235,.35);
+}
+.top-row{display:flex;gap:8px;flex-wrap:wrap}
+.compare-grid{display:grid;gap:12px;grid-template-columns:1fr}
+.compare-card{border:1px solid var(--line);border-radius:22px;padding:14px;background:#fff;box-shadow:0 2px 10px rgba(15,23,42,.02);transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease, background-color .2s ease;cursor:pointer}
+.compare-card.active{transform:translateY(-2px);border-color:#7dd3fc;box-shadow:0 10px 22px rgba(37,99,235,.10);background:var(--blue-soft)}
+.compare-card.recommended{background:var(--gold-soft);border-color:#fdba74}
+.compare-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);font-size:.78rem;font-weight:700;background:#fff}
+.bar-wrap{height:12px;background:#edf2f7;border-radius:999px;overflow:hidden;margin-top:10px}
+.bar{height:100%;background:linear-gradient(90deg,#60a5fa,#2563eb);transition:width .35s ease}
+.summary{margin-top:12px;padding:14px;border-radius:18px;background:var(--blue-soft);color:var(--green);line-height:1.45;font-size:.96rem}
+.warning{margin-top:12px;padding:14px;border-radius:18px;background:var(--red-soft);color:var(--red);line-height:1.45;font-size:.95rem;border:1px solid #fecaca}
+.stack-list{display:grid;gap:12px}
+.stack-item{border:1px solid var(--line);border-radius:20px;padding:14px;background:#fff}
+.stack-title{font-weight:800;font-size:1.08rem;margin-bottom:8px}
+.mini{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #edf2f7;font-size:.96rem}
+.mini:last-child{border-bottom:none}
+.mini span:last-child{text-align:right;font-weight:800}
+details.math-details{margin-top:12px;border:1px solid var(--line);border-radius:18px;padding:12px;background:#fbfcfe}
+details.math-details summary{cursor:pointer;font-weight:800}
+.math-block{margin-top:10px;font-size:.93rem;line-height:1.5;color:var(--muted)}
+.loan-card .math-block{color:#4b5563}
+.chart-shell{border:1px solid var(--line);border-radius:22px;padding:14px;background:#fff}
+.chart-title{font-weight:800;margin-bottom:4px}
+.chart-sub{font-size:.88rem;color:var(--muted);line-height:1.4;margin-bottom:12px}
+.winner-banner{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px;border-radius:20px;background:linear-gradient(90deg,var(--green-soft),#f8fffb);border:1px solid #bbf7d0;margin-bottom:12px}
+.winner-left{font-size:.92rem;color:var(--muted)}
+.winner-right{font-size:1.35rem;font-weight:900}
+.compare-bars{display:grid;gap:14px}
+.compare-bar-card{padding:12px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.compare-bar-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.compare-bar-label{font-weight:800}
+.compare-bar-caption{font-size:.82rem;color:var(--muted);margin-top:2px}
+.compare-bar-value{font-weight:900;font-size:1.1rem}
+.compare-bar-track{margin-top:10px;height:18px;background:#eef2f7;border-radius:999px;overflow:hidden}
+.compare-bar-fill{height:100%;border-radius:999px;transition:width .4s ease}
+.compare-bar-fill.debt{background:linear-gradient(90deg,#f59e0b,#b45309)}
+.compare-bar-fill.invest{background:linear-gradient(90deg,#60a5fa,#2563eb)}
+.chart-note{margin-top:12px;font-size:.88rem;color:var(--muted);line-height:1.4}
+.hidden{display:none!important}
+@keyframes flash{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+@media (min-width:820px){
+  .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .compare-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .two-col{grid-template-columns:1fr 1fr}
+}
+
+.compare-scale{display:flex;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted);margin:8px 2px 0}
+.compare-stat-grid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
+.compare-stat{border:1px solid var(--line);border-radius:16px;padding:12px;background:#fff}
+.compare-stat .k{font-size:.8rem;color:var(--muted)}
+.compare-stat .v{margin-top:6px;font-size:1.05rem;font-weight:800}
+.compare-bar-fill.debt,.compare-bar-fill.invest{position:relative}
+.compare-bar-fill::after{content:'';position:absolute;right:0;top:0;bottom:0;width:2px;background:rgba(255,255,255,.7)}
+.delta-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#f8fafc;border:1px solid var(--line);font-size:.82rem;font-weight:800}
+
+
+.collapsible{padding:0;overflow:hidden}
+.collapsible > summary{
+  list-style:none;
+  cursor:pointer;
+  padding:16px;
+  font-size:1rem;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.collapsible > summary::-webkit-details-marker{display:none}
+.collapsible > summary::after{
+  content:'▾';
+  font-size:1rem;
+  color:var(--muted);
+  transition:transform .2s ease;
+}
+.collapsible:not([open]) > summary::after{transform:rotate(-90deg)}
+.section-body{padding:0 16px 16px}
+.loan-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.loan-actions{display:flex;gap:8px;align-items:center}
+button.danger{
+  background:#fff;
+  color:var(--red);
+  border:1px solid #fecaca;
+}
+button.danger:hover{
+  background:var(--red-soft);
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Debt Payoff Planner</h1>
+  <p class="sub">Premium, mobile-first debt payoff planner with rollover logic, strategy comparison, payment growth tracking, and an optional debt vs invest decision section.</p>
+
+  <details class="card collapsible" open>
+    <summary>Income & Cash</summary>
+    <div class="section-body">
+    <div class="grid">
+      <div><label>Monthly passive income</label><input id="pfMonthlyIncome" value="0"></div>
+      <div><label>Cash available</label><input id="pfCash" value="0"></div>
+      <div><label>Optional paycheck</label><input id="pfPaycheck" value="0"></div>
+    </div>
+  </div>
+  </details>
+
+  <details class="card collapsible" open>
+    <summary>Strategy</summary>
+    <div class="section-body">
+    <div class="grid">
+      <div><label>Total monthly debt budget</label><input id="strategyBudget" value="1000"></div>
+      <div><label>One-time lump sum</label><input id="strategyLump" value="0"></div>
+      <div><label>Selected strategy</label>
+        <select id="strategyMethod">
+          <option value="avalanche" selected>Avalanche</option>
+          <option value="snowball">Snowball</option>
+          <option value="manual">Manual</option>
+        </select>
+      </div>
+    </div>
+    <div class="summary">Tap a strategy card below to switch instantly. Avalanche is the default starting point.</div>
+  </div>
+  </details>
+
+  <details class="top-row card collapsible" open>
+    <summary>Add / manage loans</summary>
+    <div class="section-body">
+    <button id="addLoanBtn" class="primary">Add Loan</button>
+  </div>
+  </details>
+
+  <div id="loanContainer"></div>
+
+
+  <details class="card collapsible" open>
+    <summary>Comparison Engine</summary>
+    <div class="section-body">
+    <div class="compare-grid" id="compareGrid"></div>
+    <div class="summary" id="compareSummary"></div>
+  </div>
+  </details>
+
+  <details class="card collapsible" open>
+    <summary>Selected Strategy Summary</summary>
+    <div class="section-body">
+    <div class="metrics">
+      <div class="metric" id="mTotalBalance"><div class="label">Total balance</div><div class="value" id="sumBalance">$0.00</div></div>
+      <div class="metric" id="mMonths"><div class="label">Months</div><div class="value" id="sumMonths">—</div></div>
+      <div class="metric" id="mInterest"><div class="label">Total interest</div><div class="value" id="sumInterest">$0.00</div></div>
+      <div class="metric" id="mPayoff"><div class="label">First payoff</div><div class="value" id="sumFirstPayoff">—</div></div>
+    </div>
+    <div class="summary" id="selectedSummary"></div>
+    <details class="math-details">
+      <summary>Show long-form math</summary>
+      <div class="math-block" id="selectedMath"></div>
+    </details>
+    <div class="warning hidden" id="summaryWarning"></div>
+  </div>
+  </details>
+
+  <details class="card collapsible" open>
+    <summary>Payment Growth Tracking</summary>
+    <div class="section-body">
+    <div class="stack-list" id="growthList"></div>
+  </div>
+  </details>
+
+  <details class="card collapsible" open>
+    <summary>Timeline</summary>
+    <div class="section-body">
+    <div class="stack-list" id="timeline"></div>
+  </div>
+  </details>
+
+  <details class="card collapsible">
+    <summary>Payoff vs Invest Comparison</summary>
+    <div class="section-body">
+    <div class="grid">
+      <div><label>Amount to compare</label><input id="compareAmount" value="1000"></div>
+      <div>
+        <label>Investment APY (%)</label>
+        <input id="compareApy" class="manual-value" value="4">
+        <div class="math-block">Annual percentage yield. If you edit APM instead, APY auto-estimates in gray.</div>
+      </div>
+      <div>
+        <label>Investment APM (%)</label>
+        <input id="compareApm" class="estimated-value" value="">
+        <div class="math-block">Approximate monthly rate. If you edit APY instead, APM auto-estimates in gray.</div>
+      </div>
+      <div>
+        <label>Investment compounding (for simulation)</label>
+        <select id="compareCompound">
+          <option value="12" selected>Monthly</option>
+          <option value="4">Quarterly</option>
+          <option value="1">Yearly</option>
+          <option value="365">Daily</option>
+        </select>
+      </div>
+      <div>
+        <label>Use debt payoff length from</label>
+        <select id="compareLengthSource">
+          <option value="selected" selected>Selected strategy</option>
+          <option value="avalanche">Avalanche</option>
+          <option value="snowball">Snowball</option>
+          <option value="manual">Manual</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="metrics" style="margin-top:12px">
+      <div class="metric"><div class="label">Comparison length</div><div class="value" id="compareLength">—</div></div>
+      <div class="metric"><div class="label">Debt-side projected value</div><div class="value" id="compareDebtValue">$0.00</div></div>
+      <div class="metric"><div class="label">Investment ending value</div><div class="value" id="compareInvestEnd">$0.00</div></div>
+      <div class="metric"><div class="label">Difference</div><div class="value" id="compareDifference">$0.00</div></div>
+    </div>
+
+    <div class="summary" id="compareDecisionSummary"></div>
+
+    
+    <div class="chart-shell" id="compareChartWrap">
+      <div class="winner-banner">
+        <div>
+          <div class="winner-left">Current winner</div>
+          <div class="chart-note" id="compareWinnerNote">Waiting for values…</div>
+        </div>
+        <div class="winner-right" id="compareWinner">—</div>
+      </div>
+
+      <div class="compare-stat-grid">
+        <div class="compare-stat">
+          <div class="k">Debt-side projected value</div>
+          <div class="v" id="compareDebtBarValue">$0.00</div>
+        </div>
+        <div class="compare-stat">
+          <div class="k">Investment ending value</div>
+          <div class="v" id="compareInvestBarValue">$0.00</div>
+        </div>
+      </div>
+
+      <div class="chart-title">Visual comparison</div>
+      <div class="chart-sub">Built for mobile readability. The bars use the same scale, and the note calls out the real dollar difference so small gaps still read clearly.</div>
+
+      <div class="compare-bars">
+        <div class="compare-bar-card">
+          <div class="compare-bar-top">
+            <div>
+              <div class="compare-bar-label">Pay debt</div>
+              <div class="compare-bar-caption" id="compareDebtCaption">Debt-side projected value</div>
+            </div>
+            <div class="delta-badge" id="compareDebtDelta">Base</div>
+          </div>
+          <div class="compare-bar-track"><div class="compare-bar-fill debt" id="compareDebtBar"></div></div>
+        </div>
+
+        <div class="compare-bar-card">
+          <div class="compare-bar-top">
+            <div>
+              <div class="compare-bar-label">Invest</div>
+              <div class="compare-bar-caption" id="compareInvestCaption">Investment ending value</div>
+            </div>
+            <div class="delta-badge" id="compareInvestDelta">Base</div>
+          </div>
+          <div class="compare-bar-track"><div class="compare-bar-fill invest" id="compareInvestBar"></div></div>
+        </div>
+      </div>
+      <div class="compare-scale"><span id="compareScaleMin">$0</span><span id="compareScaleMax">$0</span></div>
+      <div class="chart-note" id="compareChartNote"></div>
+    </div>
+
+    <details class="math-details">
+      <summary>Show long-form math</summary>
+      <div class="math-block" id="compareMath"></div>
+    </details>
+
+    <div class="chart-shell" style="margin-top:14px">
+      <div class="chart-title">Long-term decision impact</div>
+      <div class="chart-sub">Compare investing now versus using only the amount actually needed to finish the debt, investing any leftover immediately, then investing the freed monthly payment after payoff.</div>
+      <div class="grid">
+        <div>
+          <label>Long-term timeframe (years)</label>
+          <input id="ltYears" value="10">
+        </div>
+        <div>
+          <label>Long-term comparison mode</label>
+          <select id="ltMode">
+            <option value="lump" selected>Lump sum only</option>
+            <option value="monthly">Monthly contribution only</option>
+            <option value="both">Lump sum + monthly contribution</option>
+          </select>
+        </div>
+        <div>
+          <label>Monthly contribution for long-term compare</label>
+          <input id="ltMonthlyContribution" value="0">
+          <div class="math-block">Use the monthly amount you want compared equally on both sides.</div>
+        </div>
+        <div>
+          <label>Monthly cash assumption</label>
+          <select id="ltCashAssumption">
+            <option value="after_debt" selected>Amount is extra cash after required debt payments</option>
+            <option value="before_debt">Amount is total cash before required debt payments</option>
+          </select>
+          <div class="math-block" id="ltCashAssumptionNote">Invest-now path uses the full monthly amount because required debt payments are assumed to be covered separately.</div>
+        </div>
+      </div>
+
+      <div class="metrics" style="margin-top:12px">
+        <div class="metric"><div class="label">Invest now ending value</div><div class="value" id="ltInvestNow">$0.00</div></div>
+        <div class="metric"><div class="label">Pay debt first ending value</div><div class="value" id="ltDebtFirst">$0.00</div></div>
+        <div class="metric"><div class="label">Difference</div><div class="value" id="ltDifference">$0.00</div></div>
+        <div class="metric"><div class="label">Debt-free after</div><div class="value" id="ltPayoffMonths">—</div></div>
+        <div class="metric"><div class="label">Amount used for payoff</div><div class="value" id="ltPayoffUsed">$0.00</div></div>
+        <div class="metric"><div class="label">Leftover invested now</div><div class="value" id="ltLeftoverNow">$0.00</div></div>
+        <div class="metric"><div class="label">Monthly invest after payoff</div><div class="value" id="ltMonthlyAfter">$0.00</div></div>
+        <div class="metric"><div class="label">Months investing after payoff</div><div class="value" id="ltMonthsAfter">—</div></div>
+      </div>
+
+      <div class="summary" id="ltSummary">Enter values to compare long-term outcomes.</div>
+      <div class="chart-note" id="ltFairnessNote" style="margin-top:10px"></div>
+
+      <details class="math-details">
+        <summary>Show long-form math</summary>
+        <div class="math-block" id="ltMath"></div>
+      </details>
+    </div>
+
+  </div>
+  </details>
+</div>
+
+<script>
+(function(){
+let nextId = 1;
+let compareRateLastEdited = 'apy';
+let syncingCompareRates = false;
+let previousSelected = {months:null, interest:null};
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number.isFinite(n)?n:0);
+const num = v => { const x = parseFloat(v); return Number.isFinite(x)?x:0; };
+const monthlyRate = apr => apr / 100 / 12;
+
+function addFlash(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
+}
+function addPulse(selector){
+  document.querySelectorAll(selector).forEach(el=>{
+    el.classList.remove('pulse');
+    void el.offsetWidth;
+    el.classList.add('pulse');
+  });
+}
+function setManualAppearance(el, manual){
+  if(!el) return;
+  el.classList.toggle('manual-value', manual);
+  el.classList.toggle('estimated-value', !manual);
+}
+function syncCompareRateFields(changed){
+  if(syncingCompareRates) return;
+  syncingCompareRates = true;
+  const apyEl = $('#compareApy');
+  const apmEl = $('#compareApm');
+  const apy = Math.max(0, num(apyEl.value));
+  const apm = Math.max(0, num(apmEl.value));
+  if(changed === 'apy'){
+    compareRateLastEdited = 'apy';
+    const monthly = Math.pow(1 + apy/100, 1/12) - 1;
+    apmEl.value = (monthly * 100).toFixed(4).replace(/\.?0+$/,'');
+    setManualAppearance(apyEl, true);
+    setManualAppearance(apmEl, false);
+  } else {
+    compareRateLastEdited = 'apm';
+    const annual = Math.pow(1 + apm/100, 12) - 1;
+    apyEl.value = (annual * 100).toFixed(4).replace(/\.?0+$/,'');
+    setManualAppearance(apmEl, true);
+    setManualAppearance(apyEl, false);
+  }
+  syncingCompareRates = false;
+}
+function addLoan(){
+  const wrap = document.createElement('div');
+  wrap.className = 'card loan-card';
+  wrap.innerHTML = `
+    <div class="loan-header">
+      <div class="section-title">Loan ${nextId}</div>
+      <div class="loan-actions">
+        <button type="button" class="danger delete-loan">Delete</button>
+      </div>
+    </div>
+    <div class="two-col">
+      <div>
+        <label>Name</label><input class="name" value="Loan ${nextId}">
+        <label>Balance</label><input class="bal" value="5000">
+        <label>APR (%)</label><input class="apr" value="5">
+        <label>Minimum payment</label><input class="min" value="100">
+        <div class="manual-wrap hidden">
+          <label>Manual order</label><input class="manual" value="${nextId}">
+        </div>
+      </div>
+      <div>
+        <details class="math-details">
+          <summary>Show long-form math</summary>
+          <div class="math-block loanMath">Interest math will appear here after you enter numbers.</div>
+        </details>
+      </div>
+    </div>`;
+  $('#loanContainer').appendChild(wrap);
+  nextId++;
+}
+function getLoans(){
+  return $$('#loanContainer .loan-card').map((card, idx)=>({
+    card,
+    name: card.querySelector('.name').value || ('Loan ' + (idx+1)),
+    balance: Math.max(0, num(card.querySelector('.bal').value)),
+    apr: Math.max(0, num(card.querySelector('.apr').value)),
+    min: Math.max(0, num(card.querySelector('.min').value)),
+    manual: Math.max(1, Math.round(num(card.querySelector('.manual').value) || 999))
+  }));
+}
+function ordered(loans, method){
+  const arr = loans.map(l=>({...l}));
+  if(method === 'manual') return arr.sort((a,b)=>a.manual-b.manual);
+  if(method === 'snowball') return arr.sort((a,b)=>a.balance-b.balance || b.apr-a.apr);
+  return arr.sort((a,b)=>b.apr-a.apr || a.balance-b.balance);
+}
+function simulate(method){
+  const sourceLoans = ordered(getLoans(), method);
+  const loans = sourceLoans.map(l=>({...l}));
+  const budget = Math.max(0, num($('#strategyBudget').value));
+  let lump = Math.max(0, num($('#strategyLump').value));
+  let month = 0, totalInterest = 0;
+  const timeline = [];
+  const growth = [];
+  let firstPayoff = null;
+  const clearedSet = new Set();
+  if(loans.length === 0) return {feasible:true, months:0, interest:0, timeline, growth, firstPayoff};
+
+  if(lump > 0){
+    for(const loan of loans){
+      if(lump <= 0) break;
+      if(loan.balance <= 0.005) continue;
+      const pay = Math.min(lump, loan.balance);
+      loan.balance -= pay;
+      lump -= pay;
+      if(loan.balance <= 0.005){
+        loan.balance = 0;
+        if(!clearedSet.has(loan.name)){
+          clearedSet.add(loan.name);
+        }
+      }
+    }
+  }
+
+  while(loans.some(l=>l.balance > 0.005) && month < 360){
+    month++;
+    const openStart = loans.filter(l=>l.balance > 0.005);
+    const startingTarget = openStart[0] ? openStart[0].name : 'Done';
+
+    let interestThisMonth = 0;
+    for(const loan of openStart){
+      const i = loan.balance * monthlyRate(loan.apr);
+      loan.balance += i;
+      interestThisMonth += i;
+    }
+
+    let required = 0;
+    for(const loan of loans){
+      if(loan.balance > 0.005) required += Math.min(loan.min, loan.balance);
+    }
+    if(budget < required - 0.005){
+      return {feasible:false, shortfall: required-budget, months: Infinity, interest: Infinity, timeline: [], growth: [], firstPayoff: null};
+    }
+
+    let remaining = budget;
+    for(const loan of loans){
+      if(loan.balance <= 0.005) continue;
+      const pay = Math.min(loan.min, loan.balance);
+      loan.balance -= pay;
+      remaining -= pay;
+    }
+
+    const paymentPath = [];
+    let extraUsed = 0;
+    for(const loan of loans){
+      if(remaining <= 0.005) break;
+      if(loan.balance <= 0.005) continue;
+      const pay = Math.min(remaining, loan.balance);
+      if(pay > 0){
+        loan.balance -= pay;
+        remaining -= pay;
+        extraUsed += pay;
+        paymentPath.push({name: loan.name, amount: pay});
+      }
+    }
+
+    const clearedThisMonth = [];
+    for(const loan of loans){
+      if(loan.balance <= 0.005){
+        loan.balance = 0;
+        if(!clearedSet.has(loan.name)){
+          clearedSet.add(loan.name);
+          clearedThisMonth.push(loan);
+        }
+      }
+    }
+    if(clearedThisMonth.length){
+      if(!firstPayoff) firstPayoff = {month, loan: clearedThisMonth[0].name};
+      growth.push({
+        month,
+        cleared: clearedThisMonth.map(l=>l.name),
+        freed: clearedThisMonth.reduce((s,l)=>s+l.min,0),
+        attackPower: budget
+      });
+    }
+
+    const remainingTargetDebt = (() => {
+      const starting = loans.find(l => l.name === startingTarget);
+      return starting ? starting.balance : 0;
+    })();
+
+    totalInterest += interestThisMonth;
+    timeline.push({
+      month,
+      target: startingTarget,
+      totalPaid: budget,
+      interest: interestThisMonth,
+      principal: budget - interestThisMonth,
+      extraUsed,
+      paymentPath,
+      remainingTarget: remainingTargetDebt,
+      remainingTotal: loans.reduce((s,l)=>s+l.balance,0),
+      nextTarget: (loans.find(l=>l.balance > 0.005) || {name:'Done'}).name
+    });
+  }
+
+  return {feasible:true, months:month, interest:totalInterest, timeline, growth, firstPayoff};
+}
+function renderComparison(results){
+  const selected = $('#strategyMethod').value;
+  const labels = {avalanche:'Avalanche', snowball:'Snowball', manual:'Manual'};
+  const feasibleEntries = Object.entries(results).filter(([,r])=>r.feasible && Number.isFinite(r.interest));
+  let bestKey = null;
+  if(feasibleEntries.length){
+    bestKey = feasibleEntries.sort((a,b)=>a[1].interest-b[1].interest)[0][0];
+  }
+  $('#compareGrid').innerHTML = ['avalanche','snowball','manual'].map(key=>{
+    const r = results[key];
+    const active = key===selected ? 'active' : '';
+    const recommended = key===bestKey ? 'recommended' : '';
+    const bestRes = bestKey ? results[bestKey] : null;
+    const percent = bestRes && r.feasible && r.interest > 0 ? Math.max(8, Math.min(100, (bestRes.interest / r.interest) * 100)) : 0;
+    return `<div class="compare-card ${active} ${recommended}" data-strategy="${key}">
+      <div class="compare-head">
+        <div class="section-title">${labels[key]}</div>
+        ${key===bestKey ? '<div class="pill">Best by math</div>' : ''}
+      </div>
+      <div class="mini"><span>Months</span><span>${r.feasible ? r.months : 'Budget too low'}</span></div>
+      <div class="mini"><span>Total interest</span><span>${r.feasible ? money(r.interest) : '—'}</span></div>
+      <div class="mini"><span>First payoff</span><span>${r.firstPayoff ? 'Month '+r.firstPayoff.month : '—'}</span></div>
+      <div class="bar-wrap"><div class="bar" style="width:${percent}%"></div></div>
+    </div>`;
+  }).join('');
+
+  if(bestKey){
+    const labelsSelected = labels[selected];
+    const labelsBest = labels[bestKey];
+    if(selected === bestKey){
+      $('#compareSummary').textContent = `${labelsBest} is currently best by math.`;
+    } else {
+      $('#compareSummary').textContent = `${labelsBest} currently saves about ${money(results[selected].interest - results[bestKey].interest)} versus ${labelsSelected}. Tap a card to switch instantly.`;
+    }
+  } else {
+    $('#compareSummary').textContent = 'Your budget is below the current minimum payments, so none of the strategies are feasible yet.';
+  }
+}
+function render(){
+  const selected = $('#strategyMethod').value;
+  document.querySelectorAll('.manual-wrap').forEach(el=>el.classList.toggle('hidden', selected !== 'manual'));
+
+  const loans = getLoans();
+  loans.forEach(l=>{
+    const monthly = monthlyRate(l.apr);
+    const firstInterest = l.balance * monthly;
+    const principal = Math.max(0, l.min - firstInterest);
+    const target = l.card.querySelector('.loanMath');
+    if(target){
+      target.innerHTML =
+        `Monthly rate = APR ÷ 12 = ${l.apr}% ÷ 12 = ${(monthly*100).toFixed(4)}%<br>` +
+        `First month interest ≈ balance × monthly rate = ${money(l.balance)} × ${monthly.toFixed(6)} = ${money(firstInterest)}<br>` +
+        `If minimum payment is ${money(l.min)}, first month principal paid ≈ ${money(l.min)} - ${money(firstInterest)} = ${money(principal)}`;
+    }
+  });
+
+  const results = {
+    avalanche: simulate('avalanche'),
+    snowball: simulate('snowball'),
+    manual: simulate('manual')
+  };
+  renderComparison(results);
+
+  const chosen = results[selected];
+  const totalBalance = loans.reduce((s,l)=>s+l.balance,0);
+  $('#sumBalance').textContent = money(totalBalance);
+  $('#sumMonths').textContent = chosen.feasible ? String(chosen.months) : '—';
+  $('#sumInterest').textContent = chosen.feasible ? money(chosen.interest) : '—';
+  $('#sumFirstPayoff').textContent = chosen.firstPayoff ? `${chosen.firstPayoff.loan} / Month ${chosen.firstPayoff.month}` : '—';
+  $('#selectedSummary').textContent = chosen.feasible
+    ? `${selected.charAt(0).toUpperCase()+selected.slice(1)} is projected to clear your loans in ${chosen.months} months with about ${money(chosen.interest)} of total interest.`
+    : `This strategy is not feasible with the current budget.`;
+
+  const avgMonthlyInterest = chosen.feasible && chosen.months > 0 ? chosen.interest / chosen.months : 0;
+  $('#selectedMath').innerHTML = chosen.feasible
+    ? `Strategy budget = ${money(num($('#strategyBudget').value))}<br>` +
+      `Months to payoff = ${chosen.months}<br>` +
+      `Total interest = sum of each month’s interest charges = ${money(chosen.interest)}<br>` +
+      `Average monthly interest ≈ ${money(avgMonthlyInterest)} = ${money(chosen.interest)} ÷ ${chosen.months}`
+    : `Budget is below the required minimum payments, so the payoff math cannot complete with the current numbers.`;
+
+  if(previousSelected.months !== null && previousSelected.months !== chosen.months) addFlash('mMonths');
+  if(previousSelected.interest !== null && previousSelected.interest !== chosen.interest) addFlash('mInterest');
+  addPulse('#compareGrid .compare-card.active');
+  previousSelected = {months: chosen.months, interest: chosen.interest};
+
+  $('#summaryWarning').classList.toggle('hidden', chosen.feasible);
+  $('#summaryWarning').textContent = chosen.feasible ? '' : `You need a larger monthly budget to cover your minimum payments.`;
+
+  $('#growthList').innerHTML = chosen.growth.length ? chosen.growth.map(g=>`
+    <div class="stack-item">
+      <div class="stack-title">Month ${g.month}</div>
+      <div class="mini"><span>Loans cleared</span><span>${g.cleared.join(', ')}</span></div>
+      <div class="mini"><span>Freed payments</span><span>${money(g.freed)}</span></div>
+      <div class="mini"><span>Total attack power</span><span>${money(g.attackPower)}</span></div>
+    </div>`).join('') : `<div class="stack-item">No rollovers yet.</div>`;
+
+  $('#timeline').innerHTML = chosen.timeline.slice(0,24).map(t=>{
+    const spill = t.paymentPath.length ? t.paymentPath.map(p=>`${p.name} ${money(p.amount)}`).join(' → ') : '—';
+    return `<div class="stack-item">
+      <div class="stack-title">Month ${t.month}</div>
+      <div class="mini"><span>Starting target</span><span>${t.target}</span></div>
+      <div class="mini"><span>Total paid</span><span>${money(t.totalPaid)}</span></div>
+      <div class="mini"><span>Interest</span><span>${money(t.interest)}</span></div>
+      <div class="mini"><span>Principal</span><span>${money(t.principal)}</span></div>
+      <div class="mini"><span>Total rollover used</span><span>${money(t.extraUsed)}</span></div>
+      <div class="mini"><span>Payment path</span><span>${spill}</span></div>
+      <div class="mini"><span>Remaining starting target debt</span><span>${money(t.remainingTarget)}</span></div>
+      <div class="mini"><span>Remaining total debt</span><span>${money(t.remainingTotal)}</span></div>
+      <div class="mini"><span>Next target</span><span>${t.nextTarget}</span></div>
+    </div>`;
+  }).join('');
+
+  // Debt vs invest section
+  const compareAmount = Math.max(num($('#compareAmount').value),0);
+  const compareApy = Math.max(num($('#compareApy').value),0);
+  const compareApm = Math.max(num($('#compareApm').value),0);
+  const compareCompound = Math.max(num($('#compareCompound').value),1);
+  const compareLengthSource = $('#compareLengthSource').value;
+  const sourceMap = {selected: chosen, avalanche: results.avalanche, snowball: results.snowball, manual: results.manual};
+  const compareSource = sourceMap[compareLengthSource] || chosen;
+  const compareMonths = compareSource && compareSource.feasible ? compareSource.months : 0;
+  const compareYears = compareMonths / 12;
+  const periods = compareCompound * compareYears;
+  const apyDecimal = compareRateLastEdited === 'apm' ? (Math.pow(1 + compareApm/100, 12) - 1) : (compareApy/100);
+  const periodicRate = apyDecimal / compareCompound;
+  const investEnd = compareMonths > 0 ? compareAmount * Math.pow(1 + periodicRate, periods) : compareAmount;
+
+  const debtLoansOrdered = ordered(getLoans(), compareLengthSource === 'selected' ? selected : compareLengthSource);
+  const targetedDebtLoan = debtLoansOrdered.find(l=>l.balance > 0) || debtLoansOrdered[0] || null;
+  const debtAprUsed = targetedDebtLoan ? targetedDebtLoan.apr : 0;
+  const debtMonthlyRate = debtAprUsed / 100 / 12;
+  const debtProjectedValue = compareMonths > 0 ? compareAmount * Math.pow(1 + debtMonthlyRate, compareMonths) : compareAmount;
+
+  $('#compareLength').textContent = compareMonths > 0 ? `${compareMonths} mo` : '—';
+  $('#compareDebtValue').textContent = money(debtProjectedValue);
+  $('#compareInvestEnd').textContent = money(investEnd);
+  $('#compareDifference').textContent = money(Math.abs(investEnd - debtProjectedValue));
+
+  let winner = 'Tie';
+  if(investEnd > debtProjectedValue) winner = 'Investing';
+  else if(debtProjectedValue > investEnd) winner = 'Debt payoff';
+  $('#compareWinner').textContent = winner;
+  $('#compareWinnerNote').textContent = compareMonths > 0 ? `Compared over ${compareMonths} month(s)` : 'Waiting for values';
+
+  const debtBar = $('#compareDebtBar');
+  const investBar = $('#compareInvestBar');
+  const maxValue = Math.max(debtProjectedValue, investEnd, 1);
+  $('#compareDebtBarValue').textContent = money(debtProjectedValue);
+  $('#compareInvestBarValue').textContent = money(investEnd);
+
+  const minValue = Math.min(debtProjectedValue, investEnd, compareAmount);
+  const maxChartValue = Math.max(debtProjectedValue, investEnd, compareAmount, 1);
+  const debtPct = Math.max(8, (debtProjectedValue / maxChartValue) * 100);
+  const investPct = Math.max(8, (investEnd / maxChartValue) * 100);
+  debtBar.style.width = debtPct.toFixed(1) + '%';
+  investBar.style.width = investPct.toFixed(1) + '%';
+
+  const debtDelta = debtProjectedValue - compareAmount;
+  const investDelta = investEnd - compareAmount;
+  $('#compareDebtDelta').textContent = (debtDelta >= 0 ? '+' : '') + money(debtDelta);
+  $('#compareInvestDelta').textContent = (investDelta >= 0 ? '+' : '') + money(investDelta);
+
+  $('#compareDebtCaption').textContent = `${targetedDebtLoan ? targetedDebtLoan.name : 'Target debt'} at ${debtAprUsed}% APR`;
+  $('#compareInvestCaption').textContent = `${compareApy}% APY investment`;
+  $('#compareScaleMin').textContent = money(minValue);
+  $('#compareScaleMax').textContent = money(maxChartValue);
+
+  const diffAbs = Math.abs(investEnd - debtProjectedValue);
+  const diffPct = maxChartValue > 0 ? (diffAbs / maxChartValue) * 100 : 0;
+  $('#compareChartNote').textContent = compareMonths > 0
+    ? (winner === 'Investing'
+        ? `Investing is ahead by ${money(investEnd - debtProjectedValue)}. That is about ${diffPct.toFixed(2)}% of the ending value scale.`
+        : winner === 'Debt payoff'
+          ? `Paying debt is ahead by ${money(debtProjectedValue - investEnd)}. That is about ${diffPct.toFixed(2)}% of the ending value scale.`
+          : 'Both sides come out about the same over this time period.')
+    : 'Enter values to compare.';
+
+
+  const ltYears = Math.max(0, num($('#ltYears').value));
+  const ltMonths = Math.round(ltYears * 12);
+  const ltMode = $('#ltMode').value;
+  const ltMonthlyContributionRaw = Math.max(0, num($('#ltMonthlyContribution').value));
+  const ltCashAssumption = $('#ltCashAssumption').value;
+  const monthlyInvestRate = Math.pow(1 + apyDecimal, 1/12) - 1;
+
+  const remainingDebtNow = debtLoansOrdered.reduce((s,l)=>s+Math.max(0,l.balance),0);
+  const totalRequiredDebtPayments = debtLoansOrdered.reduce((s,l)=>s + (l.balance > 0.005 ? Math.min(l.min, l.balance) : 0),0);
+
+  const payoffUsed = ltMode === 'monthly' ? 0 : Math.min(compareAmount, remainingDebtNow);
+  const leftoverInvestNow = ltMode === 'monthly' ? 0 : Math.max(0, compareAmount - payoffUsed);
+  const monthsAfterPayoff = Math.max(0, ltMonths - compareMonths);
+
+  const investNowMonthlyContribution = ltCashAssumption === 'after_debt'
+    ? ltMonthlyContributionRaw
+    : Math.max(0, ltMonthlyContributionRaw - totalRequiredDebtPayments);
+
+  const debtFirstMonthlyContribution = ltMonthlyContributionRaw;
+
+  const growLump = (principal, months) => months > 0 ? principal * Math.pow(1 + monthlyInvestRate, months) : principal;
+  const futureValueMonthlyContribution = (payment, months) => {
+    if(months <= 0 || payment <= 0) return 0;
+    if(Math.abs(monthlyInvestRate) < 1e-12) return payment * months;
+    return payment * ((Math.pow(1 + monthlyInvestRate, months) - 1) / monthlyInvestRate);
+  };
+
+  let investNowEnd = 0;
+  let debtFirstEnd = 0;
+
+  const investNowLumpPart = (ltMode === 'lump' || ltMode === 'both') ? growLump(compareAmount, ltMonths) : 0;
+  const investNowMonthlyPart = (ltMode === 'monthly' || ltMode === 'both') ? futureValueMonthlyContribution(investNowMonthlyContribution, ltMonths) : 0;
+  investNowEnd = investNowLumpPart + investNowMonthlyPart;
+
+  const debtFirstLumpPart = (ltMode === 'lump' || ltMode === 'both') ? growLump(leftoverInvestNow, ltMonths) : 0;
+  const debtFirstMonthlyPart = (ltMode === 'monthly' || ltMode === 'both')
+    ? (compareMonths > 0 && compareMonths < ltMonths ? futureValueMonthlyContribution(debtFirstMonthlyContribution, monthsAfterPayoff) : 0)
+    : 0;
+  debtFirstEnd = debtFirstLumpPart + debtFirstMonthlyPart;
+
+  $('#ltInvestNow').textContent = money(investNowEnd);
+  $('#ltDebtFirst').textContent = money(debtFirstEnd);
+  $('#ltDifference').textContent = money(Math.abs(investNowEnd - debtFirstEnd));
+  $('#ltPayoffMonths').textContent = compareMonths > 0 ? `${compareMonths} mo` : '—';
+  $('#ltPayoffUsed').textContent = money(payoffUsed);
+  $('#ltLeftoverNow').textContent = money(leftoverInvestNow);
+  $('#ltMonthlyAfter').textContent = money(debtFirstMonthlyContribution);
+  $('#ltMonthsAfter').textContent = compareMonths > 0 ? `${monthsAfterPayoff} mo` : '—';
+
+  if(ltCashAssumption === 'after_debt'){
+    $('#ltCashAssumptionNote').textContent = 'Invest-now path uses the full monthly amount because required debt payments are assumed to be covered separately.';
+    $('#ltFairnessNote').textContent = `Required debt payments currently total about ${money(totalRequiredDebtPayments)} per month, but they are assumed to come from separate funds in this mode.`;
+  } else {
+    $('#ltCashAssumptionNote').textContent = 'Invest-now path subtracts current required debt payments from the monthly contribution so both sides use a more cash-flow-consistent assumption.';
+    $('#ltFairnessNote').textContent = `Invest-now monthly investing is reduced by current required debt payments of about ${money(totalRequiredDebtPayments)} per month.`;
+  }
+
+  const modeLabel = ltMode === 'lump' ? 'lump sum only' : ltMode === 'monthly' ? 'monthly contribution only' : 'lump sum + monthly contribution';
+
+  if(ltMonths > 0){
+    if(compareMonths === 0 || !compareSource || !compareSource.feasible){
+      $('#ltSummary').textContent = `Set a feasible debt strategy first so the app knows how long debt lasts before the debt-first path begins post-payoff investing.`;
+    } else if(investNowEnd > debtFirstEnd){
+      $('#ltSummary').textContent = `Using ${modeLabel}, investing now ends about ${money(investNowEnd - debtFirstEnd)} ahead over ${ltYears} year(s).`;
+    } else if(debtFirstEnd > investNowEnd){
+      $('#ltSummary').textContent = `Using ${modeLabel}, paying debt first then investing ends about ${money(debtFirstEnd - investNowEnd)} ahead over ${ltYears} year(s).`;
+    } else {
+      $('#ltSummary').textContent = `Using ${modeLabel}, both paths end about the same over ${ltYears} year(s).`;
+    }
+  } else {
+    $('#ltSummary').textContent = 'Enter a long-term timeframe in years to compare both paths.';
+    $('#ltFairnessNote').textContent = '';
+  }
+
+  $('#ltMath').innerHTML = ltMonths > 0
+    ? `Mode = ${modeLabel}<br>` +
+      `Cash assumption = ${ltCashAssumption === 'after_debt' ? 'monthly amount is extra cash after required debt payments' : 'monthly amount is total cash before required debt payments'}<br>` +
+      `Long-term timeframe = ${ltYears} years = ${ltMonths} months<br>` +
+      `Monthly investment rate ≈ (1 + APY)^(1/12) - 1 = ${(monthlyInvestRate*100).toFixed(4)}%<br>` +
+      `Remaining debt now = ${money(remainingDebtNow)}<br>` +
+      `Current required debt payments ≈ ${money(totalRequiredDebtPayments)} per month<br>` +
+      `Amount used for payoff = ${money(payoffUsed)}<br>` +
+      `Leftover invested immediately = ${money(leftoverInvestNow)}<br>` +
+      `Raw monthly contribution entered = ${money(ltMonthlyContributionRaw)}<br>` +
+      `Invest-now monthly contribution actually used = ${money(investNowMonthlyContribution)}<br>` +
+      `Debt-first monthly contribution used after payoff = ${money(debtFirstMonthlyContribution)}<br>` +
+      `Months until debt-free = ${compareMonths}<br>` +
+      `Months left to invest after payoff in debt-first path = ${monthsAfterPayoff}<br><br>` +
+      `Invest now lump part = ${money(investNowLumpPart)}<br>` +
+      `Invest now monthly part = ${money(investNowMonthlyPart)}<br>` +
+      `Invest now ending value = ${money(investNowEnd)}<br><br>` +
+      `Debt-first lump part = ${money(debtFirstLumpPart)}<br>` +
+      `Debt-first monthly part = ${money(debtFirstMonthlyPart)}<br>` +
+      `Debt-first ending value = ${money(debtFirstEnd)}`
+    : 'Enter a timeframe in years to see the long-term math.';
+  if(compareMonths > 0){
+    if(investEnd > debtProjectedValue){
+      $('#compareDecisionSummary').textContent = `Using ${money(compareAmount)} to invest would be worth about ${money(investEnd)} after ${compareMonths} month(s), while using it to pay down ${targetedDebtLoan ? targetedDebtLoan.name : 'debt'} at ${debtAprUsed}% APR would create about ${money(debtProjectedValue)} of projected debt-side value over the same period.`;
+    } else if (debtProjectedValue > investEnd){
+      $('#compareDecisionSummary').textContent = `Using ${money(compareAmount)} to pay down ${targetedDebtLoan ? targetedDebtLoan.name : 'debt'} at ${debtAprUsed}% APR would create about ${money(debtProjectedValue)} of debt-side value after ${compareMonths} month(s), while investing it would be worth about ${money(investEnd)} over that same period.`;
+    } else {
+      $('#compareDecisionSummary').textContent = `Over ${compareMonths} month(s), both choices come out about the same at ${money(investEnd)}.`;
+    }
+  } else {
+    $('#compareDecisionSummary').textContent = 'Set a feasible strategy and comparison amount to estimate investing vs paying down debt over the same payoff length.';
+  }
+
+  $('#compareMath').innerHTML = compareMonths > 0
+    ? `Debt payoff strategy dropdown matters because it supplies the comparison length in months.<br>` +
+      `Selected debt timeline = ${compareMonths} months<br>` +
+      `Debt side uses the first loan targeted by the selected debt strategy: ${targetedDebtLoan ? targetedDebtLoan.name : 'None'}<br>` +
+      `Debt monthly rate = targeted loan APR ÷ 12 = ${debtAprUsed}% ÷ 12 = ${(debtMonthlyRate*100).toFixed(4)}%<br>` +
+      `Debt-side projected value ≈ ${money(compareAmount)} × (1 + ${debtMonthlyRate.toFixed(6)})^${compareMonths} = ${money(debtProjectedValue)}<br>` +
+      `For simulation, investment future value = principal × (1 + rate ÷ compounds per year)^(compounds per year × years)<br>` +
+      `Investment APY = ${compareApy}%, APM = ${compareApm}%, compounds per year = ${compareCompound}<br>` +
+      `Years = ${compareYears.toFixed(4)} (${compareMonths} months)<br>` +
+      `Investment ending value ≈ ${money(compareAmount)} × (1 + ${periodicRate.toFixed(6)})^${periods.toFixed(4)} = ${money(investEnd)}`
+    : `Enter a comparison amount and use a feasible payoff strategy to see the long-form investing math.`;
+}
+
+$('#addLoanBtn').addEventListener('click', ()=>{ addLoan(); render(); });
+
+document.body.addEventListener('click', e=>{
+  const deleteBtn = e.target.closest('.delete-loan');
+  if(deleteBtn){
+    const loanCards = $$('#loanContainer .loan-card');
+    const card = deleteBtn.closest('.loan-card');
+    if(card && loanCards.length > 1){
+      card.remove();
+      render();
+      return;
+    }
+    if(card && loanCards.length === 1){
+      card.querySelector('.name').value = 'Loan 1';
+      card.querySelector('.bal').value = '0';
+      card.querySelector('.apr').value = '0';
+      card.querySelector('.min').value = '0';
+      render();
+      return;
+    }
+  }
+
+  const card = e.target.closest('[data-strategy]');
+  if(card){
+    $('#strategyMethod').value = card.dataset.strategy;
+    render();
+  }
+});
+
+['#pfMonthlyIncome','#pfCash','#pfPaycheck','#strategyBudget','#strategyLump','#strategyMethod','#compareAmount','#compareCompound','#compareLengthSource','#ltYears','#ltMode','#ltMonthlyContribution','#ltCashAssumption'].forEach(s=>{
+  const el = $(s);
+  el.addEventListener('input', render);
+  el.addEventListener('change', render);
+});
+
+$('#compareApy').addEventListener('input', ()=>{ syncCompareRateFields('apy'); render(); });
+$('#compareApm').addEventListener('input', ()=>{ syncCompareRateFields('apm'); render(); });
+$('#compareApy').addEventListener('focus', ()=>{ setManualAppearance($('#compareApy'), true); setManualAppearance($('#compareApm'), false); });
+$('#compareApm').addEventListener('focus', ()=>{ setManualAppearance($('#compareApm'), true); setManualAppearance($('#compareApy'), false); });
+
+document.body.addEventListener('input', e=>{ if(e.target.closest('#loanContainer')) render(); });
+
+addLoan();
+syncCompareRateFields('apy');
+render();
+})();
+</script>
+</body>
+</html>
